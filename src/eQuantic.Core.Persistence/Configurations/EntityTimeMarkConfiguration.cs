@@ -18,7 +18,6 @@ public class EntityTimeMarkConfiguration<TEntity> : IEntityTypeConfiguration<TEn
     public virtual void Configure(EntityTypeBuilder<TEntity> builder)
     {
         builder.Property(x => x.CreatedAt)
-            .HasDefaultValueSql("GETUTCDATE()")
             .IsRequired();
     }
 }

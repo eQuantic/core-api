@@ -1,0 +1,54 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <Description>eQuantic Persistence with MongoDB Library</Description>
+        <Copyright>2023</Copyright>
+        <Authors>eQuantic Systems</Authors>
+        <RootNamespace>eQuantic.Core.Persistence.MongoDb</RootNamespace>
+        <AssemblyTitle>eQuantic.Core.Persistence.MongoDb</AssemblyTitle>
+        <AssemblyVersion>1.6.21.0</AssemblyVersion>
+        <FileVersion>1.6.21.0</FileVersion>
+        <Version>1.6.21.0</Version>
+        <TargetFramework>net8.0</TargetFramework>
+
+        <PackageId>eQuantic.Core.Persistence.MongoDb</PackageId>
+        <PackageTags>eQuantic;Core;Persistence;MongoDB;Library</PackageTags>
+        <PackageReleaseNotes>Conventions for Persistence Layer with MongoDB</PackageReleaseNotes>
+        <PackageProjectUrl>https://github.com/eQuantic/core-api-crud</PackageProjectUrl>
+        <PackageOutputPath>../artifacts/</PackageOutputPath>
+        <PackageLicenseFile>LICENSE</PackageLicenseFile>
+        <PackageReadmeFile>README.md</PackageReadmeFile>
+        <PackageIcon>Icon.png</PackageIcon>
+
+        <GenerateAssemblyTitleAttribute>false</GenerateAssemblyTitleAttribute>
+        <GenerateAssemblyDescriptionAttribute>false</GenerateAssemblyDescriptionAttribute>
+        <GenerateAssemblyConfigurationAttribute>false</GenerateAssemblyConfigurationAttribute>
+        <GenerateAssemblyCompanyAttribute>false</GenerateAssemblyCompanyAttribute>
+        <GenerateAssemblyProductAttribute>false</GenerateAssemblyProductAttribute>
+        <GenerateAssemblyCopyrightAttribute>false</GenerateAssemblyCopyrightAttribute>
+        <GeneratePackageOnBuild>True</GeneratePackageOnBuild>
+
+        <RepositoryUrl>https://github.com/eQuantic/core-api-crud</RepositoryUrl>
+        <RepositoryType>Git</RepositoryType>
+        <LangVersion>latest</LangVersion>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <None Include="Icon.png" Pack="true" PackagePath="Icon.png" />
+        <None Include="Icon_details.png" Pack="true" PackagePath="Icon_details.png" />
+        <None Include="Icon_dialog.png" Pack="true" PackagePath="Icon_dialog.png" />
+        <None Include="Icon_list.png" Pack="true" PackagePath="Icon_list.png" />
+        <None Include="../../LICENSE" Pack="true" PackagePath="" />
+        <None Include="../../README.md" Pack="true" PackagePath="" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\eQuantic.Core.Persistence\eQuantic.Core.Persistence.csproj" />
+    </ItemGroup>
+    
+    <ItemGroup>
+        <PackageReference Include="eQuantic.Core.Data.EntityFramework.MongoDb" Version="8.0.1" />
+    </ItemGroup>
+</Project>
