@@ -46,6 +46,7 @@
 
     <ItemGroup>
         <ProjectReference Include="..\eQuantic.Core.Application\eQuantic.Core.Application.csproj" />
+        <ProjectReference Include="..\eQuantic.Core.DataModel\eQuantic.Core.DataModel.csproj" />
     </ItemGroup>
 
     <ItemGroup>
