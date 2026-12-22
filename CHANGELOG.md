@@ -1,5 +1,11 @@
 # Changelog
 
+## [6.3.0](https://github.com/eQuantic/core-api/compare/v6.2.1...v6.3.0) (2026-12-22)
+
+### Features
+
+* move to core-ddd 7.3 ([#14](https://github.com/eQuantic/core-api/issues/14)) ([e7188b9](https://github.com/eQuantic/core-api/commit/e7188b98d92c6baa4a84f2b117b2042c41de5e59)), closes [#13](https://github.com/eQuantic/core-api/issues/13)
+
 ## [6.2.1](https://github.com/eQuantic/core-api/compare/v6.2.0...v6.2.1) (2026-11-18)
 
 ### Bug Fixes
