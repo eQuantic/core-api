@@ -1,3 +1,6 @@
+using System.Net;
+using eQuantic.Core.Api.Extensions;
+using eQuantic.Core.Application.Querying;
 using eQuantic.Core.Domain.Entities;
 using eQuantic.Core.Domain.Entities.Requests;
 using FluentAssertions;
@@ -16,6 +19,7 @@ public class ProbeEntity
     public int Id { get; set; }
     public string Name { get; set; } = string.Empty;
     public decimal Total { get; set; }
+    private string Secret { get; set; } = "s3cret";
 }
 
 [ApiController]
@@ -44,8 +48,16 @@ public class QueryCollectionBindingTests
         builder.Logging.ClearProviders();
         builder.Services.AddControllers().AddApplicationPart(typeof(BindingProbeController).Assembly);
 
+        builder.Services.AddExceptionFilter();
+
         var app = builder.Build();
+        app.UseExceptionFilter();
         app.MapControllers();
+        app.MapGet("/query", ([AsParameters] PagedListRequest<ProbeEntity> request) =>
+        {
+            _ = request.ToQueryOptions();
+            return Results.Ok();
+        });
         app.MapGet("/minimal-envelope", ([AsParameters] PagedListRequest<ProbeEntity> request) =>
             Results.Ok(new
             {
@@ -80,5 +92,32 @@ public class QueryCollectionBindingTests
         response.IsSuccessStatusCode.Should().BeTrue(body);
         body.Should().Contain("\"filters\":1").And.Contain("\"sorts\":1");
         body.Should().Contain("Total").And.Contain("100");
+    }
+
+    // The client asked for what it may not, or for what is not there: its mistake, and never the server's.
+    [TestCase("filterBy=secret:sw(s)")]
+    [TestCase("filterBy=nothing:eq(1)")]
+    [TestCase("filterBy=total:gt(abc)")]
+    [TestCase("orderBy=secret:desc")]
+    [TestCase("orderBy=getHashCode():desc")]
+    public async Task A_query_string_that_reaches_too_far_is_a_bad_request(string query)
+    {
+        var client = await BuildAppAsync();
+
+        var response = await client.GetAsync($"/query?{query}");
+        var body = await response.Content.ReadAsStringAsync();
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest, body);
+        body.Should().NotContain("s3cret");
+    }
+
+    [Test]
+    public async Task A_query_string_within_reach_is_answered()
+    {
+        var client = await BuildAppAsync();
+
+        var response = await client.GetAsync("/query?filterBy=total:gt(100),name.toLower():ct(a)&orderBy=name:desc");
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK, await response.Content.ReadAsStringAsync());
     }
 }

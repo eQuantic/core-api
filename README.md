@@ -47,6 +47,18 @@ app.MapModules();
 types with open generic parameters (a module nested in a generic class among them), and registers nothing twice
 when it is called again.
 
+## Query strings that are refused
+
+`filterBy` and `orderBy` name public members and call methods that only compute. One that names anything else, or
+has a value that does not fit the member, is answered with **400** by the exception filter
+(`AddExceptionFilter` and `UseExceptionFilter`), and is not logged as an error of the server. To let clients call a
+method of your own, pass the same options when the request becomes a query:
+
+```csharp
+var allowed = new QueryStringOptions().AllowMethods(typeof(OrderData), nameof(OrderData.IsLate));
+var page = await repository.GetPagedAsync(request.ToQueryOptions(allowed), request.ToPageRequest());
+```
+
 ## What's new in v2.0
 
 - **.NET 8 & .NET 10** (net6/net9 dropped — end of life).

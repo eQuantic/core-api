@@ -3,6 +3,8 @@ using System.Security.Authentication;
 using eQuantic.Core.Api.Error.Results;
 using eQuantic.Core.Api.Options;
 using eQuantic.Core.Exceptions;
+using eQuantic.Linq.Expressions;
+using eQuantic.Linq.Web;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
@@ -61,6 +63,9 @@ public class ExceptionMiddleware : IMiddleware
             ForbiddenAccessException ex => new ExceptionResult(StatusCodes.Status403Forbidden, ex.Message),
             InvalidEntityReferenceException ex => new ExceptionResult(StatusCodes.Status400BadRequest, ex.Message),
             InvalidEntityRequestException ex => new ExceptionResult(StatusCodes.Status400BadRequest, ex.Message, ex.Errors),
+            // A filterBy or an orderBy that is not well written, or names what a query string may not reach.
+            ExpressionSerializationException ex => new ExceptionResult(StatusCodes.Status400BadRequest, ex.Message),
+            QueryStringParseException ex => new ExceptionResult(StatusCodes.Status400BadRequest, ex.Message),
             HttpRequestException ex => new ExceptionResult((int?)ex.StatusCode ?? StatusCodes.Status500InternalServerError, ex.Message),
             _ => new ExceptionResult(StatusCodes.Status500InternalServerError, exception.Message)
         };
