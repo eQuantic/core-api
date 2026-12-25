@@ -79,6 +79,8 @@ public class ExceptionMiddleware : IMiddleware
             // A filterBy or an orderBy that is not well written, or names what a query string may not reach.
             ExpressionSerializationException ex => new ExceptionResult(StatusCodes.Status400BadRequest, ex.Message),
             QueryStringParseException ex => new ExceptionResult(StatusCodes.Status400BadRequest, ex.Message),
+            // A request that is not well formed, or too large, or too slow: the framework says which with the status.
+            BadHttpRequestException ex => new ExceptionResult(ex.StatusCode, ex.Message),
             HttpRequestException { StatusCode: { } status } ex => new ExceptionResult((int)status, ex.Message),
             _ => null
         };

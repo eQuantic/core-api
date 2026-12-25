@@ -11,7 +11,7 @@ public class ExceptionFilterOptions
     /// </summary>
     /// <remarks>
     /// <c>For&lt;Exception&gt;()</c> is the last resort. It answers the exceptions that no other mapping answers
-    /// and the library gives no status to, so it replaces the 500 and never a 400, 401, 403 or 404.
+    /// and the library gives no status to, so it replaces the 500 and never a status such as 400 or 404.
     /// </remarks>
     /// <typeparam name="TException">The exception to map</typeparam>
     /// <returns>The options that set the answer</returns>

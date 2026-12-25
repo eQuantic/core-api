@@ -80,8 +80,12 @@ app.UseExceptionFilter();
   one of the nearest type it derives from. An `OrderLockedException` that derives from `OrderException` is a 409 here.
 - A mapping comes before the status the filter gives, so `For<EntityNotFoundException>()` replaces the 404.
 - `For<Exception>()` is the **last resort**. It answers what no other mapping answers and the filter has no status for,
-  so it replaces the 500 and never a 400, 401, 403 or 404. An `HttpRequestException` keeps the status it carries, and is
-  left to the last resort when it carries none.
+  so it replaces the 500 and never a status such as 400 or 404. An `HttpRequestException` keeps the status it carries,
+  and is left to the last resort when it carries none.
+- A **request that is not well formed** keeps the status the framework gives it: `BadHttpRequestException` is answered with
+  its own `StatusCode`, a 400 for a parameter that does not bind and a 413 for a body that is too large. Outside
+  Development a Minimal API answers a parameter that does not bind by itself, with no exception and no body, so no mapping
+  sees it unless `RouteHandlerOptions.ThrowOnBadRequest` is on.
 - Only an answer with status 500 is logged as an error, so a last resort with another status leaves no trace in the log.
 
 Until 6.5 the inheritance was read backwards: a mapping answered the bases of its exception and not the ones that derive
