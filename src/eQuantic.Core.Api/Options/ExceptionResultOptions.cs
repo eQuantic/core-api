@@ -21,14 +21,10 @@ public class ExceptionResultOptions
         return Options;
     }
 
-    internal ExceptionResult GetResult() => Result;
-
-    internal void SetResult(Exception exception)
-    {
-        var result = Generator?.Invoke(exception);
-        if (result != null)
-            Result = result;
-    }
+    /// <summary>
+    /// The answer to an exception. It is not kept here: every request shares these options.
+    /// </summary>
+    internal ExceptionResult GetResult(Exception exception) => Generator?.Invoke(exception) ?? Result;
 }
 
 public class ExceptionResultOptions<TException> : ExceptionResultOptions where TException : Exception

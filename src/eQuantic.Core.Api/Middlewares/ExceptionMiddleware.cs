@@ -39,7 +39,7 @@ public class ExceptionMiddleware : IMiddleware
     private async Task HandleExceptionAsync(HttpContext context, Exception exception)
     {
         context.Response.ContentType = MediaTypeNames.Application.Json;
-        var exceptionResult = CreateExceptionResultFromOptions(exception) ?? CreateExceptionResult(exception);
+        var exceptionResult = CreateExceptionResult(exception);
         
         context.Response.StatusCode = exceptionResult.HttpStatusCode;
         
@@ -51,12 +51,25 @@ public class ExceptionMiddleware : IMiddleware
         await context.Response.WriteAsJsonAsync(response);
     }
 
-    private static ExceptionResult CreateExceptionResult(Exception exception)
+    private ExceptionResult CreateExceptionResult(Exception exception)
+    {
+        // An aggregate that holds a single exception, at any depth, stands for it.
+        var cause = exception is AggregateException && exception.GetBaseException() is var single and not AggregateException
+            ? single
+            : exception;
+
+        return _options.FindClosest(exception.GetType())?.GetResult(exception)
+               ?? CreateKnownExceptionResult(cause)
+               ?? _options.FindLastResort()?.GetResult(exception)
+               ?? new ExceptionResult(StatusCodes.Status500InternalServerError, cause.Message);
+    }
+
+    /// <summary>The status the library gives an exception, or null when it has none for it.</summary>
+    private static ExceptionResult? CreateKnownExceptionResult(Exception exception)
     {
         return exception switch
         {
             AuthenticationException ex => new ExceptionResult(StatusCodes.Status401Unauthorized, ex.Message),
-            AggregateException ex => CreateExceptionResultFromAggregate(ex),
             EntityNotFoundException ex => new ExceptionResult(StatusCodes.Status404NotFound, ex.Message),
             NoDataFoundException ex => new ExceptionResult(StatusCodes.Status404NotFound, ex.Message),
             DependencyNotFoundException ex => new ExceptionResult(StatusCodes.Status404NotFound, ex.Message),
@@ -66,38 +79,11 @@ public class ExceptionMiddleware : IMiddleware
             // A filterBy or an orderBy that is not well written, or names what a query string may not reach.
             ExpressionSerializationException ex => new ExceptionResult(StatusCodes.Status400BadRequest, ex.Message),
             QueryStringParseException ex => new ExceptionResult(StatusCodes.Status400BadRequest, ex.Message),
-            HttpRequestException ex => new ExceptionResult((int?)ex.StatusCode ?? StatusCodes.Status500InternalServerError, ex.Message),
-            _ => new ExceptionResult(StatusCodes.Status500InternalServerError, exception.Message)
+            HttpRequestException { StatusCode: { } status } ex => new ExceptionResult((int)status, ex.Message),
+            _ => null
         };
     }
 
-    private static ExceptionResult CreateExceptionResultFromAggregate(AggregateException aggregateException)
-    {
-        var exception = aggregateException.GetBaseException();
-        return exception is not AggregateException ? 
-            CreateExceptionResult(exception) : 
-            new ExceptionResult(StatusCodes.Status500InternalServerError, aggregateException.Message);
-    }
-
-    private ExceptionResult? CreateExceptionResultFromOptions(Exception exception)
-    {
-        var exceptionType = exception.GetType();
-        var options = _options.GetOptions();
-        if (!options.Any()) 
-            return null;
-        
-        foreach (var (type, opt) in options)
-        {
-            if(!(exceptionType == type || (exceptionType != typeof(Exception) && type.IsSubclassOf(exceptionType))))
-                continue;
-
-            opt.SetResult(exception);
-            return opt.GetResult();
-        }
-
-        return null;
-    }
-    
     private ErrorResult CreateErrorResult(ExceptionResult result, Exception exception)
     {
         var details = _environment.IsDevelopment() ? exception.StackTrace : null;
