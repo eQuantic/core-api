@@ -59,6 +59,38 @@ var allowed = new QueryStringOptions().AllowMethods(typeof(OrderData), nameof(Or
 var page = await repository.GetPagedAsync(request.ToQueryOptions(allowed), request.ToPageRequest());
 ```
 
+## Exceptions a host maps
+
+The exception filter has a status for the exceptions of `eQuantic.Core.Exceptions` and for a few of .NET's, and answers
+any other with a **500**. A host maps its own, or changes the answer of one the filter knows:
+
+```csharp
+builder.Services.AddExceptionFilter(options =>
+{
+    options.For<OrderException>().Use(ex => new ExceptionResult(StatusCodes.Status422UnprocessableEntity, ex.Message));
+    options.For<OrderLockedException>().Use(StatusCodes.Status409Conflict, "The order is being changed.");
+    options.For<Exception>().Use(StatusCodes.Status500InternalServerError, "Something went wrong.");
+});
+
+app.UseExceptionFilter();
+```
+
+- A mapping answers the exception it names **and every exception that derives from it**, never a base of it.
+- The **closest** mapping wins, whatever the order of registration: the one of the exception's own type, or else the
+  one of the nearest type it derives from. An `OrderLockedException` that derives from `OrderException` is a 409 here.
+- A mapping comes before the status the filter gives, so `For<EntityNotFoundException>()` replaces the 404.
+- `For<Exception>()` is the **last resort**. It answers what no other mapping answers and the filter has no status for,
+  so it replaces the 500 and never a status such as 400 or 404. An `HttpRequestException` keeps the status it carries,
+  and is left to the last resort when it carries none.
+- A **request that is not well formed** keeps the status the framework gives it: `BadHttpRequestException` is answered with
+  its own `StatusCode`, a 400 for a parameter that does not bind and a 413 for a body that is too large. Outside
+  Development a Minimal API answers a parameter that does not bind by itself, with no exception and no body, so no mapping
+  sees it unless `RouteHandlerOptions.ThrowOnBadRequest` is on.
+- Only an answer with status 500 is logged as an error, so a last resort with another status leaves no trace in the log.
+
+Until 6.5 the inheritance was read backwards: a mapping answered the bases of its exception and not the ones that derive
+from it, and `For<Exception>()` answered `System.Exception` itself alone.
+
 ## What's new in v2.0
 
 - **.NET 8 & .NET 10** (net6/net9 dropped — end of life).
