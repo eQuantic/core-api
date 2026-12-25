@@ -86,6 +86,9 @@ app.UseExceptionFilter();
   its own `StatusCode`, a 400 for a parameter that does not bind and a 413 for a body that is too large. Outside
   Development a Minimal API answers a parameter that does not bind by itself, with no exception and no body, so no mapping
   sees it unless `RouteHandlerOptions.ThrowOnBadRequest` is on.
+- A `filterBy` or an `orderBy` that cannot be read, such as `filterBy=total:nope(100)`, is a 400 whichever way it binds:
+  directly, with `[FromQuery]`, or inside a request with `[AsParameters]`. Until 6.6 the direct form dropped it, and the
+  request ran with no filter.
 - Only an answer with status 500 is logged as an error, so a last resort with another status leaves no trace in the log.
 
 Until 6.5 the inheritance was read backwards: a mapping answered the bases of its exception and not the ones that derive
