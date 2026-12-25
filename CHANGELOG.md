@@ -1,5 +1,11 @@
 # Changelog
 
+## [6.6.0](https://github.com/eQuantic/core-api/compare/v6.5.0...v6.6.0) (2026-12-25)
+
+### Features
+
+* answer an exception with its closest mapping and a malformed request with its own status ([#17](https://github.com/eQuantic/core-api/issues/17)) ([d32a8b0](https://github.com/eQuantic/core-api/commit/d32a8b0fc62bba37dfaede46f5e7f7bba9b7b28e))
+
 ## [6.5.0](https://github.com/eQuantic/core-api/compare/v6.4.0...v6.5.0) (2026-12-25)
 
 ### Features
