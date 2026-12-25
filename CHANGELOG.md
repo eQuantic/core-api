@@ -1,5 +1,11 @@
 # Changelog
 
+## [6.5.0](https://github.com/eQuantic/core-api/compare/v6.4.0...v6.5.0) (2026-12-25)
+
+### Features
+
+* move to core-ddd 7.5 and answer a refused query string with 400 ([#16](https://github.com/eQuantic/core-api/issues/16)) ([e2e8388](https://github.com/eQuantic/core-api/commit/e2e8388c0e85e02e0356723333d12ab7d62e497a))
+
 ## [6.4.0](https://github.com/eQuantic/core-api/compare/v6.3.0...v6.4.0) (2026-12-23)
 
 ### Features
