@@ -1,5 +1,11 @@
 # Changelog
 
+## [6.7.0](https://github.com/eQuantic/core-api/compare/v6.6.0...v6.7.0) (2026-12-26)
+
+### Features
+
+* move to core-ddd 7.6 and refuse a filter that cannot be read ([#18](https://github.com/eQuantic/core-api/issues/18)) ([e164698](https://github.com/eQuantic/core-api/commit/e164698db264da6bd73ccb6ec9f29c9252dc4a3f))
+
 ## [6.6.0](https://github.com/eQuantic/core-api/compare/v6.5.0...v6.6.0) (2026-12-25)
 
 ### Features
